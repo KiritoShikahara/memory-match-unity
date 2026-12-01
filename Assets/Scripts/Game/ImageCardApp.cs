@@ -329,12 +329,12 @@ namespace MemoryMatch.Game
 
             var ready = seatKinds.Count(k => k != SeatKind.None) >= 2 && faces.Count > 0;
             GUI.enabled = ready;
-            if (GUI.Button(new Rect(width / 2 - 150, 510, 300, 70), ready ? "スタート（Enter）" : "準備ができていません", ButtonStyle(26)))
+            if (GUI.Button(new Rect(width / 2 - 150, 510, 300, 70), ready ? "スタート" : "準備ができていません", ButtonStyle(26)))
                 StartMatch();
             GUI.enabled = true;
             if (GUI.Button(new Rect(20, 20, 260, 50), "◀ ゲーム選択へ", ButtonStyle(22)))
                 TitleApp.BackToMenu();
-            GUI.Label(new Rect(0, 630, width, 40), "操作: クリック / 矢印キー＋Space ・ R: もう一回 ・ Esc: 席設定へ", Style(20, font: FontStyle.Normal));
+            GUI.Label(new Rect(0, 630, width, 40), "カードをクリックでめくる（キーボードも可: 矢印＋Space / R / Esc）", Style(20, font: FontStyle.Normal));
         }
 
         void DrawGame()
@@ -358,8 +358,9 @@ namespace MemoryMatch.Game
             if (awaitingConfirm)
             {
                 var result = Game.Phase == GamePhase.ShowingMismatch ? "ざんねん！" : "そろった！";
-                GUI.Label(new Rect(Margin, 650, GridWidth / 2, 60), $"{result} カードをクリックで拡大", Style(24, TextAnchor.MiddleLeft));
-                if (GUI.Button(new Rect(Margin + GridWidth / 2, 652, GridWidth / 2, 56), "つぎへ ▶（クリック / Space）", ButtonStyle(26))) Confirm();
+                var band = new Rect(Margin, 300, GridWidth, 80);
+                FillRect(band, new Color(0, 0, 0, 0.6f));
+                GUI.Label(band, $"{result}  クリックでつぎへ ▶", Style(40));
                 return;
             }
             var message = Game.Phase == GamePhase.ShowingMismatch ? "ざんねん！ 交代！" : $"{players[Game.CurrentPlayer].Name} のばん ・ のこり {rest} ペア";
@@ -387,6 +388,7 @@ namespace MemoryMatch.Game
             {
                 FillRect(rect, Color.white);
                 GUI.DrawTexture(new Rect(rect.x + 3, rect.y + 3, rect.width - 6, rect.height - 6), PixelArt.CardBack, ScaleMode.StretchToFill);
+                if (awaitingConfirm || !HumanTurn || !Game.IsSelectable(index)) FillRect(rect, new Color(0, 0, 0, 0.4f));
             }
             else
             {
@@ -399,7 +401,7 @@ namespace MemoryMatch.Game
             if (HumanTurn && index == cursor)
                 Outline(new Rect(rect.x - 3, rect.y - 3, rect.width + 6, rect.height + 6), new Color(1f, 0.85f, 0.1f), 3);
 
-            if (zoomed) return;
+            if (zoomed || Game.Phase == GamePhase.GameOver) return;
             if (state != CardState.FaceDown)
             {
                 if (GUI.Button(rect, GUIContent.none, GUIStyle.none)) previewIndex = index;
@@ -427,7 +429,8 @@ namespace MemoryMatch.Game
             GUI.Label(new Rect(rect.x, rect.y + 20, rect.width, 90), text, title);
             var scores = string.Join("   ", Enumerable.Range(0, players.Length).Select(p => $"{players[p].Name} {Game.PairsOf(p)}ペア"));
             GUI.Label(new Rect(rect.x, rect.y + 115, rect.width, 40), scores, Style(22, font: FontStyle.Normal));
-            GUI.Label(new Rect(rect.x, rect.y + 165, rect.width, 36), "R: もう一回 ・ Esc: 席設定へ", Style(22, font: FontStyle.Normal));
+            if (GUI.Button(new Rect(rect.x + 120, rect.y + 155, 270, 54), "もう一回", ButtonStyle(24))) StartMatch();
+            if (GUI.Button(new Rect(rect.xMax - 390, rect.y + 155, 270, 54), "◀ ゲーム選択へ", ButtonStyle(24))) TitleApp.BackToMenu();
         }
 
         static GUIStyle Style(int size, TextAnchor anchor = TextAnchor.MiddleCenter, FontStyle font = FontStyle.Bold) =>

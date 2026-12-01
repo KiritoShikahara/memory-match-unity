@@ -188,12 +188,12 @@ namespace MemoryMatch.Game
 
             var count = seatKinds.Count(k => k != SeatKind.None);
             GUI.enabled = count >= 2;
-            if (GUI.Button(new Rect(width / 2 - 150, 540, 300, 70), count >= 2 ? "スタート（Enter）" : "2席以上を選択", ButtonStyle(28)))
+            if (GUI.Button(new Rect(width / 2 - 150, 540, 300, 70), count >= 2 ? "スタート" : "2席以上を選択", ButtonStyle(28)))
                 StartMatch();
             GUI.enabled = true;
             if (GUI.Button(new Rect(20, 20, 260, 50), "◀ ゲーム選択へ", ButtonStyle(22)))
                 TitleApp.BackToMenu();
-            GUI.Label(new Rect(0, 640, width, 40), "操作: クリック / 矢印キー＋Space ・ R: 最初から ・ Esc: 席設定へ", Style(20, font: FontStyle.Normal));
+            GUI.Label(new Rect(0, 640, width, 40), "カードをクリックでめくる（キーボードも可: 矢印＋Space / R / Esc）", Style(20, font: FontStyle.Normal));
         }
 
         void DrawGame(float width)
@@ -229,6 +229,8 @@ namespace MemoryMatch.Game
                 GUI.Label(new Rect(rect.x, rect.y + 6, rect.width, 36), (active ? "▶ " : "") + players[p].Name, Style(24));
                 GUI.Label(new Rect(rect.x, rect.y + 42, rect.width, 44), $"{Game.PairsOf(p)} ペア", Style(30));
             }
+            if (Game.Phase != GamePhase.GameOver)
+                GUI.Label(new Rect(0, 104, width, 26), Game.Phase == GamePhase.ShowingMismatch ? "ざんねん！ 交代" : $"{players[Game.CurrentPlayer].Name} のばん", Style(20));
         }
 
         void DrawCard(int index, Rect rect)
@@ -269,6 +271,7 @@ namespace MemoryMatch.Game
                 FillRect(rect, new Color(0.25f, 0.35f, 0.60f));
                 Outline(new Rect(rect.x + 10, rect.y + 10, rect.width - 20, rect.height - 20), new Color(0.40f, 0.52f, 0.80f), 3);
                 GUI.Label(rect, "？", Style(40));
+                if (!HumanTurn || !Game.IsSelectable(index)) FillRect(rect, new Color(0, 0, 0, 0.4f));
             }
 
             if (HumanTurn && index == cursor && Game.Phase != GamePhase.GameOver)
@@ -291,7 +294,8 @@ namespace MemoryMatch.Game
             FillRect(rect, new Color(0, 0, 0, 0.85f));
             Outline(rect, SeatColors[playerSeat[winners[0]]], 5);
             GUI.Label(new Rect(rect.x, rect.y + 20, rect.width, 70), text, Style(46));
-            GUI.Label(new Rect(rect.x, rect.y + 100, rect.width, 40), "R: もう一度 ・ Esc: 席設定へ", Style(24, font: FontStyle.Normal));
+            if (GUI.Button(new Rect(rect.x + 80, rect.y + 100, 260, 54), "もう一回", ButtonStyle(24))) StartMatch();
+            if (GUI.Button(new Rect(rect.xMax - 340, rect.y + 100, 260, 54), "◀ ゲーム選択へ", ButtonStyle(24))) TitleApp.BackToMenu();
         }
 
         static void FillRect(Rect rect, Color color)

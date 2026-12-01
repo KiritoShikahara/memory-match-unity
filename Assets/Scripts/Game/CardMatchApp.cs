@@ -235,12 +235,12 @@ namespace MemoryMatch.Game
 
             var count = seatKinds.Count(k => k != SeatKind.None);
             GUI.enabled = count >= 2;
-            if (GUI.Button(new Rect(width / 2 - 150, 520, 300, 70), count >= 2 ? "スタート（Enter）" : "2席以上を選択", ButtonStyle(28)))
+            if (GUI.Button(new Rect(width / 2 - 150, 520, 300, 70), count >= 2 ? "スタート" : "2席以上を選択", ButtonStyle(28)))
                 StartMatch();
             GUI.enabled = true;
             if (GUI.Button(new Rect(20, 20, 260, 50), "◀ ゲーム選択へ", ButtonStyle(22)))
                 TitleApp.BackToMenu();
-            GUI.Label(new Rect(0, 630, width, 40), "操作: クリック / 矢印キー＋Space ・ R: もう一回 ・ Esc: 席設定へ", Style(20, font: FontStyle.Normal));
+            GUI.Label(new Rect(0, 630, width, 40), "カードをクリックでめくる（キーボードも可: 矢印＋Space / R / Esc）", Style(20, font: FontStyle.Normal));
         }
 
         void DrawGame()
@@ -308,6 +308,7 @@ namespace MemoryMatch.Game
             if (state == CardState.FaceDown)
             {
                 GUI.DrawTexture(inner, PixelArt.CardBack, ScaleMode.StretchToFill);
+                if (!HumanTurn || !Game.IsSelectable(index)) FillRect(rect, new Color(0, 0, 0, 0.4f));
             }
             else
             {
@@ -351,7 +352,8 @@ namespace MemoryMatch.Game
             GUI.Label(new Rect(rect.x, rect.y + 20, rect.width, 90), text, title);
             var scores = string.Join("   ", Enumerable.Range(0, players.Length).Select(p => $"{players[p].Name} {Game.PointsOf(p)}pt"));
             GUI.Label(new Rect(rect.x, rect.y + 115, rect.width, 40), scores, Style(22, font: FontStyle.Normal));
-            GUI.Label(new Rect(rect.x, rect.y + 165, rect.width, 36), "R: もう一回 ・ Esc: 席設定へ", Style(22, font: FontStyle.Normal));
+            if (GUI.Button(new Rect(rect.x + 120, rect.y + 155, 270, 54), "もう一回", ButtonStyle(24))) StartMatch();
+            if (GUI.Button(new Rect(rect.xMax - 390, rect.y + 155, 270, 54), "◀ ゲーム選択へ", ButtonStyle(24))) TitleApp.BackToMenu();
         }
 
         static GUIStyle Style(int size, TextAnchor anchor = TextAnchor.MiddleCenter, FontStyle font = FontStyle.Bold) =>

@@ -61,7 +61,7 @@ namespace MemoryMatch.Game
             GUI.Label(new Rect(0, 220, width, 100), "神経衰弱コレクション", title);
             GUI.Label(new Rect(0, 320, width, 50), "いろんなカードで みんなと対戦！", Style(26, FontStyle.Normal));
             if (Mathf.Repeat(Time.time, 1.2f) < 0.8f)
-                GUI.Label(new Rect(0, 520, width, 50), "クリック / Enter でスタート", Style(30));
+                GUI.Label(new Rect(0, 520, width, 50), "クリックでスタート", Style(30));
 
             var e = Event.current;
             if (e.type == EventType.MouseDown || (e.type == EventType.KeyDown && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.Space)))
