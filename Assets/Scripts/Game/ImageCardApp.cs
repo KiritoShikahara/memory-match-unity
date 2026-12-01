@@ -224,6 +224,7 @@ namespace MemoryMatch.Game
 
         void OnGUI()
         {
+            if (awaitingConfirm && !zoomed && Event.current.type == EventType.MouseDown && Event.current.button == 0) { Confirm(); Event.current.Use(); }
             var scale = Screen.height / 720f;
             var newWidth = Screen.width / scale;
             var resized = !Mathf.Approximately(newWidth, width);
@@ -358,7 +359,7 @@ namespace MemoryMatch.Game
             {
                 var result = Game.Phase == GamePhase.ShowingMismatch ? "ざんねん！" : "そろった！";
                 GUI.Label(new Rect(Margin, 650, GridWidth / 2, 60), $"{result} カードをクリックで拡大", Style(24, TextAnchor.MiddleLeft));
-                if (GUI.Button(new Rect(Margin + GridWidth / 2, 652, GridWidth / 2, 56), "つぎへ ▶（Space）", ButtonStyle(26))) Confirm();
+                if (GUI.Button(new Rect(Margin + GridWidth / 2, 652, GridWidth / 2, 56), "つぎへ ▶（クリック / Space）", ButtonStyle(26))) Confirm();
                 return;
             }
             var message = Game.Phase == GamePhase.ShowingMismatch ? "ざんねん！ 交代！" : $"{players[Game.CurrentPlayer].Name} のばん ・ のこり {rest} ペア";
