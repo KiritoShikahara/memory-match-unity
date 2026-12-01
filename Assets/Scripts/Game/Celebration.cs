@@ -108,21 +108,30 @@ namespace MemoryMatch.Game
             {
                 var t = p.Age / PopupSeconds;
                 var scale = t < 0.15f ? Mathf.Lerp(0.4f, 1.25f, t / 0.15f) : Mathf.Lerp(1.25f, 1f, Mathf.Min(1f, (t - 0.15f) * 4f));
-                var size = Mathf.RoundToInt(p.Size * scale);
+                var size = FitSize(p.Text, Mathf.RoundToInt(p.Size * scale), width - 40);
                 var alpha = 1f - Mathf.Max(0f, t - 0.7f) / 0.3f;
-                var rect = new Rect(p.Pos.x - 400, p.Pos.y - size, 800, size * 2);
+                var rect = new Rect(p.Pos.x - width / 2, p.Pos.y - size, width, size * 2);
                 Label(new Rect(rect.x + 3, rect.y + 3, rect.width, rect.height), p.Text, size, new Color(0, 0, 0, alpha));
                 Label(rect, p.Text, size, new Color(p.Color.r, p.Color.g, p.Color.b, alpha));
             }
             if (flash > 0f) Fill(new Rect(0, 0, width, 720), new Color(flashColor.r, flashColor.g, flashColor.b, flash * 0.55f));
         }
 
+        static GUIStyle LabelStyle(int size) => new GUIStyle(GUI.skin.label)
+        {
+            fontSize = size, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = false,
+        };
+
+        static int FitSize(string text, int size, float maxWidth)
+        {
+            var textWidth = LabelStyle(size).CalcSize(new GUIContent(text)).x;
+            return textWidth <= maxWidth ? size : Mathf.Max(1, Mathf.FloorToInt(size * maxWidth / textWidth));
+        }
+
         static void Label(Rect rect, string text, int size, Color color)
         {
-            var style = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = size, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, normal = { textColor = color },
-            };
+            var style = LabelStyle(size);
+            style.normal.textColor = color;
             GUI.Label(rect, text, style);
         }
 
