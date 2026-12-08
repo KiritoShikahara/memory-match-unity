@@ -37,6 +37,10 @@ namespace MemoryMatch.Core
         public int VisiblePairId(int index) =>
             cards[index].State == CardState.FaceDown ? -1 : cards[index].PairId;
 
+        /// ペアの何枚目か（0 か 1）。表向きのときだけ分かる。
+        public int VisibleCopy(int index) =>
+            cards[index].State == CardState.FaceDown ? -1 : cards.Take(index).Count(c => c.PairId == cards[index].PairId);
+
         public bool IsSelectable(int index) =>
             index >= 0 && index < cards.Length && cards[index].State == CardState.FaceDown &&
             (Phase == GamePhase.WaitingFirst || Phase == GamePhase.WaitingSecond);

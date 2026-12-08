@@ -15,7 +15,7 @@ namespace MemoryMatch.Game
         public static int CountImages(ImageDeck deck)
         {
             var folder = Resolve(deck.FolderName);
-            return Directory.Exists(folder) ? ImageCatalog.Select(Directory.GetFiles(folder)).Length : 0;
+            return Directory.Exists(folder) ? ImageCatalog.SelectFaces(Directory.GetFiles(folder), deck.Paired).Length : 0;
         }
     }
 }

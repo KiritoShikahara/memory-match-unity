@@ -79,15 +79,15 @@ namespace MemoryMatch.Game
 
             if (Choice(new Rect(left, y, 800, 100), "神経衰弱（4×4）", "16枚・いちばんシンプル", true))
                 SceneManager.LoadScene("MemoryMatch");
-            y += 120;
+            y += 110;
             if (Choice(new Rect(left, y, 800, 100), "ペアめくりパーティ", "24枚・景品とポイント・派手な演出", true))
                 SceneManager.LoadScene("CardMatch");
             for (var i = 0; i < ImageDecks.All.Count; i++)
             {
-                y += 120;
+                y += 110;
                 var deck = ImageDecks.All[i];
                 var count = imageCounts[i];
-                var sub = count > 0 ? $"{count} 種類 × 2枚 = {count * 2} 枚" : $"画像がありません（{deck.FolderName}/）";
+                var sub = count > 0 ? $"{count} {(deck.Paired ? "組" : "種類 × 2枚")} = {count * 2} 枚" : $"画像がありません（{deck.FolderName}/）";
                 if (Choice(new Rect(left, y, 800, 100), deck.Title, sub, count > 0)) ChooseDeck(deck);
             }
 

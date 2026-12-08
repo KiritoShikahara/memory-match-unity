@@ -23,6 +23,32 @@ namespace MemoryMatch.Tests
         }
 
         [Test]
+        public void SelectPairs_GroupsByNumber_NumericOrder_DropsIncomplete()
+        {
+            var files = new[] { "10-2.jpg", "2-1.jpg", "10-1.jpg", "2-2.png", "3-1.jpg", "x-1.jpg", "x-2.jpg", "note.txt" };
+
+            Assert.That(ImageCatalog.SelectPairs(files), Is.EqualTo(new[]
+            {
+                new[] { "2-1.jpg", "2-2.png" }, new[] { "10-1.jpg", "10-2.jpg" },
+            }));
+        }
+
+        [Test]
+        public void VisibleCopy_IsZeroAndOneForEachPair()
+        {
+            var game = new MemoryGame(new[]
+            {
+                new PlayerSlot("P1", SeatKind.Human), new PlayerSlot("P2", SeatKind.Human),
+            }, new[] { 1, 0, 0, 1 });
+
+            Assert.That(game.VisibleCopy(3), Is.EqualTo(-1));
+            game.Flip(0);
+            game.Flip(3);
+            Assert.That(game.VisibleCopy(0), Is.EqualTo(0));
+            Assert.That(game.VisibleCopy(3), Is.EqualTo(1));
+        }
+
+        [Test]
         public void ThirtySixImages_Make72Cards_EachTwice()
         {
             var game = MemoryGame.Create(new[]

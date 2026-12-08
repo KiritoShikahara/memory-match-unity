@@ -30,7 +30,7 @@ namespace MemoryMatch.Game
         readonly CpuLevel[] seatLevels = { CpuLevel.Normal, CpuLevel.Normal, CpuLevel.Normal, CpuLevel.Normal };
         readonly Dictionary<int, float> flipStart = new Dictionary<int, float>();
         readonly Celebration fx = new Celebration();
-        readonly List<Texture2D> faces = new List<Texture2D>();
+        readonly List<Texture2D[]> faces = new List<Texture2D[]>();
 
         SoundFx sound;
         PlayerSlot[] players;
@@ -102,16 +102,30 @@ namespace MemoryMatch.Game
         public void LoadImages(string folder)
         {
             imageFolder = folder;
-            foreach (var t in faces) Destroy(t);
+            foreach (var t in faces.SelectMany(f => f)) Destroy(t);
             faces.Clear();
             if (!Directory.Exists(folder)) return;
-            foreach (var path in ImageCatalog.Select(Directory.GetFiles(folder)))
+            foreach (var paths in ImageCatalog.SelectFaces(Directory.GetFiles(folder), Deck.Paired))
             {
-                var texture = new Texture2D(2, 2) { name = Path.GetFileName(path), filterMode = FilterMode.Trilinear, anisoLevel = 4 };
-                if (texture.LoadImage(File.ReadAllBytes(path))) faces.Add(texture);
-                else Destroy(texture);
+                var textures = paths.Select(LoadTexture).ToArray();
+                if (textures.All(t => t != null)) faces.Add(textures);
+                else foreach (var t in textures.Where(t => t != null)) Destroy(t);
             }
-            if (faces.Count > 0) aspect = (float)faces[0].width / faces[0].height;
+            if (faces.Count > 0) aspect = (float)faces[0][0].width / faces[0][0].height;
+        }
+
+        static Texture2D LoadTexture(string path)
+        {
+            var texture = new Texture2D(2, 2) { name = Path.GetFileName(path), filterMode = FilterMode.Trilinear, anisoLevel = 4 };
+            if (texture.LoadImage(File.ReadAllBytes(path))) return texture;
+            Destroy(texture);
+            return null;
+        }
+
+        Texture2D Face(int index)
+        {
+            var images = faces[Game.VisiblePairId(index)];
+            return images[Mathf.Min(Game.VisibleCopy(index), images.Length - 1)];
         }
 
         public void SetSeat(int seat, SeatKind kind, CpuLevel level = CpuLevel.Normal)
@@ -255,7 +269,7 @@ namespace MemoryMatch.Game
                 return;
             }
             var image = new Rect(panel.x + 10, panel.y + 10, panel.width - 20, panel.height - 50);
-            GUI.DrawTexture(image, faces[Game.VisiblePairId(previewIndex)], ScaleMode.ScaleToFit);
+            GUI.DrawTexture(image, Face(previewIndex), ScaleMode.ScaleToFit);
             GUI.Label(new Rect(panel.x, panel.yMax - 40, panel.width, 36), "クリック / Z で全画面", Style(18, font: FontStyle.Normal));
             if (GUI.Button(panel, GUIContent.none, GUIStyle.none)) SetZoom(true);
         }
@@ -264,7 +278,7 @@ namespace MemoryMatch.Game
         {
             var screen = new Rect(0, 0, width, 720);
             FillRect(screen, new Color(0, 0, 0, 0.92f));
-            GUI.DrawTexture(new Rect(10, 10, width - 20, 700), faces[Game.VisiblePairId(previewIndex)], ScaleMode.ScaleToFit);
+            GUI.DrawTexture(new Rect(10, 10, width - 20, 700), Face(previewIndex), ScaleMode.ScaleToFit);
             if (GUI.Button(screen, GUIContent.none, GUIStyle.none)) zoomed = false;
         }
 
@@ -309,7 +323,7 @@ namespace MemoryMatch.Game
         {
             GUI.Label(new Rect(0, 30, width, 80), Deck.Title, Style(54));
             var info = faces.Count > 0
-                ? $"{faces.Count} 種類 × 2枚 = {faces.Count * 2} 枚で勝負！"
+                ? $"{faces.Count} {(Deck.Paired ? "組" : "種類 × 2枚")} = {faces.Count * 2} 枚で勝負！"
                 : $"画像がありません: {Folder}";
             GUI.Label(new Rect(0, 105, width, 40), info, Style(22, font: FontStyle.Normal));
 
@@ -393,7 +407,7 @@ namespace MemoryMatch.Game
             else
             {
                 var tint = state == CardState.Matched ? new Color(0.55f, 0.55f, 0.55f) : Color.white;
-                GUI.DrawTexture(rect, faces[Game.VisiblePairId(index)], ScaleMode.ScaleToFit, true, 0, tint, 0, 0);
+                GUI.DrawTexture(rect, Face(index), ScaleMode.ScaleToFit, true, 0, tint, 0, 0);
                 var owner = Game.OwnerOf(index);
                 if (owner >= 0) FillRect(new Rect(rect.x, rect.yMax - 4, rect.width, 4), SeatColors[playerSeat[owner]]);
             }
